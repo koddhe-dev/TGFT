@@ -1,0 +1,58 @@
+:host { display: block; }
+
+.tierlist-page { width: 100%; }
+
+.error { color: var(--danger); }
+.muted { color: var(--muted); }
+
+// --- Augment rarity filter chips (multi-select) ------------------------------
+.rarity-chips {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  .chip {
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: opacity 0.12s, border-color 0.12s;
+    opacity: 0.5;
+
+    &:hover { color: var(--text); }
+    // Active = this rarity is shown. --rarity-c set per data-rarity below.
+    &.on {
+      opacity: 1;
+      color: var(--text);
+      border-color: var(--rarity-c);
+      box-shadow: inset 0 0 0 1px var(--rarity-c);
+    }
+    &[data-rarity='1'] { --rarity-c: #b6bcc6; }
+    &[data-rarity='2'] { --rarity-c: #e6b34d; }
+    &[data-rarity='3'] { --rarity-c: #c07de0; }
+  }
+}
+
+// --- Item sub-sub-tabs (Craftable / Emblème / Forgé) -------------------------
+.item-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+
+  .item-tab {
+    padding: 0.35rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    &:hover { color: var(--text); }
+    &.on { color: var(--gold-bright); background: var(--accent-soft); border-color: var(--accent); }
+  }
+}

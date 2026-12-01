@@ -1,0 +1,285 @@
+/* Design tokens are defined globally in styles.scss (:root). Board + pool have their own styles. */
+:host {
+  --accent-2: var(--teal);
+  display: block;
+}
+
+.builder {
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); }
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  .muted {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    &::before { content: '⬢ '; color: var(--gold); }
+  }
+
+  button {
+    margin-left: auto;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+
+    &:hover { border-color: var(--accent); background: var(--accent-soft); }
+  }
+}
+
+/* Augment strip attached above the board */
+.augment-bar {
+  display: flex;
+  gap: 8px;
+  padding: 7px 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+
+  .aug-slot {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+
+    &.empty { color: var(--muted); font-size: 1.4rem; border-style: dashed; }
+    &.filled { cursor: pointer; }
+    img { width: 100%; height: 100%; object-fit: cover; }
+    .x {
+      position: absolute; inset: 0; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.6); font-size: 1.3rem;
+    }
+    &.filled:hover .x { display: flex; }
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 300px;
+  gap: 1.25rem;
+  align-items: start;
+}
+/* Tablet: drop the traits panel under the board; keep board + pool side by side. */
+@media (max-width: 1200px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 280px; }
+  .traits { grid-column: 1 / -1; order: 3; position: static; }
+  .center { order: 1; }
+  .pool-col { order: 2; }
+}
+/* Narrow: single column. */
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.traits { order: 1; }
+.center {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  container-type: inline-size; /* board hexes size fluidly to this column */
+  min-width: 0;
+}
+.pool-col { order: 3; }
+
+/* Selected unit detail */
+.detail {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  padding: 0.85rem;
+  max-width: 460px;
+
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+
+    strong { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+    .pos { color: var(--muted); font-size: 0.78rem; font-family: var(--font-mono); }
+    .link { margin-left: auto; background: none; border: none; color: var(--danger); cursor: pointer; }
+  }
+
+  .stars {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 0.65rem;
+
+    button {
+      background: var(--bg);
+      border: 1px solid var(--line-2);
+      border-radius: 7px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.2rem 0.5rem;
+      transition: color 0.12s, border-color 0.12s;
+
+      &:hover { color: var(--gold); }
+      &.active { color: var(--gold-bright); border-color: var(--gold-line); background: var(--gold-soft); }
+    }
+  }
+
+  .items {
+    display: flex;
+    gap: 7px;
+
+    .item-slot {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid var(--line-2);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+
+      &.empty { color: var(--muted); font-size: 1.2rem; border-style: dashed; }
+      &.filled { cursor: pointer; }
+      img { width: 100%; height: 100%; object-fit: cover; }
+      .x {
+        position: absolute; inset: 0; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(0, 0, 0, 0.6); font-size: 1.1rem;
+      }
+      &.filled:hover .x { display: flex; }
+    }
+  }
+}
+
+/* Traits / synergies panel */
+.traits {
+  position: sticky;
+  top: 4.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem 1.05rem;
+
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.85rem;
+    padding-left: 0.7rem;
+    position: relative;
+    &::before {
+      content: '';
+      position: absolute; left: 0; top: 0.12em; bottom: 0.12em;
+      width: 3px; border-radius: 2px; background: var(--gold);
+    }
+  }
+
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 10px;
+    background: var(--panel-2);
+    box-shadow: inset 4px 0 0 var(--tier, transparent);
+    transition: box-shadow 0.15s;
+
+    .ico {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--tier, #2a3350);
+      transform: rotate(45deg);
+      border-radius: 7px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+
+      img {
+        width: 22px;
+        height: 22px;
+        transform: rotate(-45deg);
+        filter: brightness(1.1);
+      }
+    }
+
+    .name {
+      flex: 1;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+
+      .next { color: var(--muted); font-size: 0.72rem; }
+    }
+
+    .count {
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-width: 1.6rem;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+      border-radius: 7px;
+      padding: 2px 0.5rem;
+    }
+
+    &[data-style='0'] {
+      opacity: 0.5;
+      .ico img { filter: grayscale(0.6) brightness(0.9); }
+    }
+    &[data-style='1'] { --tier: #b06a2c; }
+    &[data-style='3'] { --tier: #b7c0cc; }
+    &[data-style='4'] { --tier: var(--gold); }
+    &[data-style='5'] { --tier: #59e0d6; }
+    &[data-style='6'] { --tier: #ff8a5c; }
+
+    &[data-style='4'] .count,
+    &[data-style='5'] .count,
+    &[data-style='6'] .count {
+      color: var(--tier-ink);
+      background: var(--tier);
+    }
+  }
+}
+
+/* Hover tooltip — champion spell / trait effect */
+.tip {
+  position: fixed;
+  z-index: 100;
+  max-width: 320px;
+  padding: 0.6rem 0.75rem;
+  background: rgba(12, 16, 24, 0.97);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+
+  .tip-title { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: var(--text); }
+  .tip-sub { font-size: 0.8rem; color: var(--gold); margin-top: 1px; }
+  .tip-body {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-dim);
+    white-space: pre-line;
+  }
+}

@@ -1,0 +1,44 @@
+<section class="early-editor">
+  <a class="back" routerLink="/comps/early">← Early game</a>
+  <h1>{{ editId() ? 'Éditer un board early' : 'Créer un board early' }}</h1>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <div class="form-top">
+    <label>Nom <input type="text" [value]="name()" (input)="onName($event)" placeholder="Ex. Reroll 1-cost" /></label>
+    <label>Tier
+      <select [value]="tier()" (change)="onTier($event)">
+        @for (t of tiers; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </label>
+    <label class="grow">Note <input type="text" [value]="note()" (input)="onNote($event)" placeholder="Optionnel" /></label>
+  </div>
+
+  <div class="editing">
+    <aside class="pool-col"><app-pool [store]="board" [augments]="false" [costFilter]="true" (hover)="hover.set($event)" /></aside>
+    <div class="board-col">
+      <app-board [store]="board" mode="full" (hover)="hover.set($event)" />
+    </div>
+  </div>
+
+  <div class="targets-edit">
+    <label>Compos cibles (ordre d'importance)
+      <select (change)="addTarget($event)">
+        <option value="">— ajouter une compo —</option>
+        @for (c of compList(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+      </select>
+    </label>
+    <ol class="chosen">
+      @for (c of targets(); track c.id) {
+        <li>{{ c.name }} <button type="button" (click)="removeTarget(c.id)">✕</button></li>
+      }
+    </ol>
+  </div>
+
+  <div class="save-bar">
+    <button type="button" class="save" [disabled]="saving()" (click)="save()">
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </div>
+
+  <app-hover-tip [hover]="hover()" />
+</section>

@@ -1,0 +1,85 @@
+<section class="conditions">
+  <app-comps-nav>
+    @if (canEdit()) {
+      <button type="button" class="primary" (click)="showForm.set(!showForm())">
+        {{ showForm() ? 'Fermer' : 'Ajouter une condition' }}
+      </button>
+    }
+  </app-comps-nav>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  @if (showForm()) {
+    <div class="form">
+      <!-- Item trigger: type to search (buildable items only) -->
+      <div class="search" [class.picked]="!!fItem()">
+        <input type="text" placeholder="Item déclencheur — rechercher…"
+               [value]="itemQuery()" (input)="onItemQuery($event)" />
+        @if (!fItem() && itemMatches().length) {
+          <ul class="matches">
+            @for (i of itemMatches(); track i.ddragonId) {
+              <li (click)="pickItem(i)">
+                @if (i.imagePath) { <img [src]="img(i.imagePath)" [alt]="i.name" /> }
+                <span>{{ i.name }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Comp: type to search -->
+      <div class="search" [class.picked]="!!fComp()">
+        <input type="text" placeholder="Compo — rechercher…"
+               [value]="compQuery()" (input)="onCompQuery($event)" />
+        @if (!fComp() && compMatches().length) {
+          <ul class="matches">
+            @for (c of compMatches(); track c.id) {
+              <li (click)="pickComp(c)">
+                @if (c.iconImagePath) { <img [src]="img(c.iconImagePath)" [alt]="c.name" /> }
+                <span>{{ c.name }}</span>
+                <span class="tier" [attr.data-tier]="c.tier">{{ c.tier }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <select (change)="setTier($event)">
+        @for (t of tiers; track t) { <option [value]="t" [selected]="t === fTier()">{{ t }}</option> }
+      </select>
+      <input type="text" placeholder="Note (optionnel)" [value]="fNote()" (input)="setNote($event)" />
+      <button type="button" (click)="add()">Ajouter</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (groups().length === 0) {
+    <p class="muted">Aucune condition pour l'instant.</p>
+  } @else {
+    <div class="flow">
+      @for (g of groups(); track g.triggerItemId) {
+        <div class="branch">
+          <div class="trigger">
+            @if (g.triggerImagePath) { <img [src]="img(g.triggerImagePath)" [alt]="g.triggerName" /> }
+            <span>{{ g.triggerName }}</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="targets">
+            @for (c of g.comps; track c.id) {
+              <div class="target" (click)="open(c.compId)">
+                @if (c.compIconImagePath) { <img [src]="img(c.compIconImagePath)" [alt]="c.compName" /> }
+                <span class="cname">{{ c.compName }}</span>
+                <span class="tier" [attr.data-tier]="c.contextualTier">{{ c.contextualTier }}</span>
+                @if (c.note) { <span class="note">{{ c.note }}</span> }
+                @if (canEdit()) {
+                  <button type="button" class="del" (click)="$event.stopPropagation(); remove(c.id)">✕</button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

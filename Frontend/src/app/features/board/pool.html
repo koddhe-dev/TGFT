@@ -1,0 +1,52 @@
+@let s = store();
+<div class="pool">
+  <div class="tabs">
+    <button type="button" [class.active]="s.poolTab() === 'units'" (click)="s.poolTab.set('units')">Units</button>
+    <button type="button" [class.active]="s.poolTab() === 'items'" (click)="s.poolTab.set('items')">Items</button>
+    @if (augments()) {
+      <button type="button" [class.active]="s.poolTab() === 'augments'" (click)="s.poolTab.set('augments')">Augments</button>
+    }
+  </div>
+
+  <input type="search" placeholder="Rechercher…" [value]="filter()" (input)="onFilter($event)" />
+
+  @if (s.poolTab() === 'units' && costFilter()) {
+    <div class="cost-filter">
+      <button type="button" [class.on]="costSel() === null" (click)="costSel.set(null)">Tous</button>
+      @for (c of costs; track c) {
+        <button type="button" [class.on]="costSel() === c" [attr.data-cost]="c" (click)="toggleCost(c)">{{ c }}</button>
+      }
+    </div>
+  }
+
+  @if (s.poolTab() === 'items') {
+    <p class="hint">Choisis un item, puis clique une unité placée.</p>
+  } @else if (s.poolTab() === 'augments') {
+    <p class="hint">Clique un augment pour l'ajouter (3 max).</p>
+  } @else {
+    <p class="hint">Clique ou glisse un champion vers un hexagone.</p>
+  }
+
+  <div class="pool-list">
+    @for (g of poolGroups(); track g.label) {
+      @if (g.label) {
+        <div class="group-head"><span>{{ g.label }}</span><span class="n">{{ g.entries.length }}</span></div>
+      }
+      <div class="grid">
+        @for (e of g.entries; track e.ddragonId) {
+          <button type="button" class="tile" [class.active]="isPoolActive(e)"
+                  [attr.data-tier]="e.tier"
+                  [attr.draggable]="s.poolTab() === 'units' ? true : null"
+                  (dragstart)="onUnitDragStart(e, $event)"
+                  (click)="pickFromPool(e)"
+                  (mouseenter)="emitHover($event, e)" (mousemove)="emitHover($event, e)"
+                  (mouseleave)="emitHover($event, undefined)">
+            @if (e.imagePath) { <img [src]="img(e.imagePath)" [alt]="e.name" loading="lazy" draggable="false" /> }
+            <span class="tname">{{ e.name }}</span>
+            @if (e.cost) { <span class="tcost" [attr.data-cost]="e.cost">{{ e.cost }}</span> }
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

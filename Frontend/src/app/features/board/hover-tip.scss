@@ -1,0 +1,21 @@
+.tip {
+  position: fixed;
+  z-index: 100;
+  max-width: 320px;
+  padding: 0.6rem 0.75rem;
+  background: rgba(12, 16, 24, 0.97);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+
+  .tip-title { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: var(--text); }
+  .tip-sub { font-size: 0.8rem; color: var(--gold); margin-top: 1px; }
+  .tip-body {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-dim);
+    white-space: pre-line;
+  }
+}

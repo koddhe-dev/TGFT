@@ -1,0 +1,53 @@
+@let s = store();
+<div class="board" [class.readonly]="mode() === 'view'" [class.bare]="bare()">
+  @for (r of rows(); track r) {
+    <div class="row" [class.offset]="isOffset(r)">
+      @for (c of cols(); track c) {
+        @let pos = c + r;
+        @let p = s.placementAt(pos);
+        <div
+          class="hex-wrap"
+          [class.filled]="!!p"
+          [class.selected]="s.selectedPos() === pos"
+          [class.dragging]="dragFrom() === pos"
+          [attr.draggable]="p && canDrag ? true : null"
+          (dragstart)="onDragStart(pos, $event)"
+          (dragend)="onDragEnd()"
+          (dragover)="canDrag && $event.preventDefault()"
+          (drop)="onDrop(pos, $event)"
+          (click)="onHexClick(pos, !!p)"
+          (dblclick)="onHexDblClick(pos)"
+          (mouseenter)="p && emitHover($event, s.unit(p.ddragonId))"
+          (mousemove)="p && emitHover($event, s.unit(p.ddragonId))"
+          (mouseleave)="emitHover($event, undefined)"
+          [attr.title]="p ? null : pos">
+          <div class="hex">
+            @if (p) {
+              @let u = s.unit(p.ddragonId);
+              @if (u?.imagePath) {
+                <img [src]="img(u!.imagePath)" [alt]="u!.name" draggable="false" />
+              } @else {
+                <span class="abbr">{{ u?.name }}</span>
+              }
+            }
+          </div>
+          @if (p) {
+            <span class="star" [attr.data-star]="p.star" (click)="onStar(pos, $event)">
+              {{ '★'.repeat(p.star) }}
+            </span>
+            @if (p.items.length) {
+              <span class="hex-items">
+                @for (it of p.items; track $index) {
+                  @let itm = s.item(it);
+                  @if (itm?.imagePath) {
+                    <img [src]="img(itm!.imagePath)" [alt]="itm!.name" [title]="itm!.name" draggable="false" />
+                  }
+                }
+              </span>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

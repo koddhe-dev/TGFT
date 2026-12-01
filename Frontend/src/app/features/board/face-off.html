@@ -1,0 +1,23 @@
+@if (orientation() === 'combat') {
+  <!-- Combat: opponent flipped on top, mine below, one continuous honeycomb (interlocking seam). -->
+  <div class="face-off combat">
+    <div class="side-label enemy">{{ opponentLabel() }}</div>
+    <div class="combat-field">
+      <app-board [store]="opponent()" mode="view" [flip]="true" [invertOffset]="true" [bare]="true" (hover)="hover.emit($event)" />
+      <app-board [store]="mine()" mode="view" [bare]="true" (hover)="hover.emit($event)" />
+    </div>
+    <div class="side-label mine">{{ mineLabel() }}</div>
+  </div>
+} @else {
+  <div class="face-off">
+    <div class="side">
+      <div class="side-label mine">{{ mineLabel() }}</div>
+      <app-board [store]="mine()" mode="view" (hover)="hover.emit($event)" />
+    </div>
+    <div class="vs">VS</div>
+    <div class="side">
+      <div class="side-label enemy">{{ opponentLabel() }}</div>
+      <app-board [store]="opponent()" mode="view" (hover)="hover.emit($event)" />
+    </div>
+  </div>
+}

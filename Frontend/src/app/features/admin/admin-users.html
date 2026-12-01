@@ -1,0 +1,41 @@
+<section class="admin">
+  <h1>Utilisateurs</h1>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <table>
+    <thead>
+      <tr><th></th><th>Pseudo</th><th>Rôle</th><th>Inscrit</th><th>Accès</th></tr>
+    </thead>
+    <tbody>
+      @for (u of users(); track u.id) {
+        <tr [class.blocked]="u.isBlocked">
+          <td class="ava">
+            @if (u.avatarUrl) { <img [src]="u.avatarUrl" [alt]="u.username" /> }
+          </td>
+          <td>
+            {{ u.username }}
+            @if (u.isBlocked) { <span class="tag-blocked">Bloqué</span> }
+          </td>
+          <td>
+            <select [value]="u.role" (change)="changeRole(u, $event)" [disabled]="u.isBlocked">
+              @for (r of roles; track r) {
+                <option [value]="r">{{ r }}</option>
+              }
+            </select>
+          </td>
+          <td class="muted">{{ u.joinedAt | date: 'short' }}</td>
+          <td>
+            @if (u.id !== selfId) {
+              <button type="button" class="block-btn" [class.is-blocked]="u.isBlocked"
+                (click)="toggleBlocked(u)">
+                {{ u.isBlocked ? 'Débloquer' : 'Bloquer' }}
+              </button>
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,46 @@
+<section class="solo">
+  @if (gameData.loading()) {
+    <p class="muted">Chargement des données de jeu…</p>
+  } @else if (gameData.error()) {
+    <p class="error">{{ gameData.error() }}</p>
+  } @else {
+    <header class="toolbar">
+      <h1>Entraînement — Solo</h1>
+      <p class="muted">Place les deux boards, sans limite de temps. L'URL encode toute la situation.</p>
+      <div class="actions">
+        <button type="button" [class.active]="combatView()" (click)="combatView.set(!combatView())">
+          {{ combatView() ? 'Édition' : 'Vue combat' }}
+        </button>
+        <button type="button" (click)="copyLink()">{{ copied() ? 'Lien copié ✓' : 'Copier le lien du scénario' }}</button>
+        <button type="button" [disabled]="exportState() === 'sending'" (click)="exportDiscord()">
+          {{ exportState() === 'sending' ? 'Envoi…' : exportState() === 'done' ? 'Posté sur Discord ✓' : exportState() === 'error' ? 'Échec (bot ?)' : 'Export Discord' }}
+        </button>
+        <button type="button" class="ghost" (click)="clearAll()">Vider</button>
+      </div>
+    </header>
+
+    @if (combatView()) {
+      <p class="muted center">Vue combat (lecture seule) — lignes de front face à face, comme en jeu.</p>
+      <app-face-off
+        [mine]="mine" [opponent]="opponent" orientation="combat"
+        mineLabel="Mon board" opponentLabel="Board adverse"
+        (hover)="hover.set($event)" />
+    } @else {
+      <div class="boards">
+        <div class="board-col">
+          <div class="col-label mine">Mon board</div>
+          <app-board [store]="mine" mode="full" (hover)="hover.set($event)" />
+          <app-pool [store]="mine" (hover)="hover.set($event)" />
+        </div>
+
+        <div class="board-col">
+          <div class="col-label enemy">Board adverse</div>
+          <app-board [store]="opponent" mode="full" (hover)="hover.set($event)" />
+          <app-pool [store]="opponent" (hover)="hover.set($event)" />
+        </div>
+      </div>
+    }
+
+    <app-hover-tip [hover]="hover()" />
+  }
+</section>

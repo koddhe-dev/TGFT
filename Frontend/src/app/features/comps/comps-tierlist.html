@@ -1,0 +1,50 @@
+<section class="comps">
+  <app-comps-nav>
+    @if (canEdit()) {
+      <button type="button" [class.on]="editMode()" (click)="editMode.set(!editMode())">
+        {{ editMode() ? 'Terminer' : 'Éditer' }}
+      </button>
+      <button type="button" class="primary" (click)="create()">Créer un guide</button>
+    }
+  </app-comps-nav>
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <div class="tierlist">
+      @for (t of tiers; track t) {
+        <div class="tier-row" [attr.data-tier]="t"
+             (dragover)="editMode() && $event.preventDefault()" (drop)="onDrop(t, null)">
+          <div class="tier-label">{{ t }}</div>
+          <div class="tier-comps">
+            @for (c of byTier()[t]; track c.id) {
+              <div class="comp-card" [class.editing]="editMode()"
+                   [attr.draggable]="editMode() ? true : null"
+                   (dragstart)="onDragStart(c)"
+                   (dragover)="editMode() && $event.preventDefault()"
+                   (drop)="$event.stopPropagation(); onDrop(t, c)"
+                   (click)="open(c)">
+                <div class="icon">
+                  @if (c.iconImagePath) { <img [src]="img(c.iconImagePath)" [alt]="c.name" /> }
+                </div>
+                <span class="name">{{ c.name }}</span>
+                <span class="count">{{ c.unitCount }}</span>
+                @if (editMode()) {
+                  <div class="card-actions">
+                    <button type="button" (click)="edit(c, $event)" title="Éditer">✎</button>
+                    <button type="button" (click)="remove(c, $event)" title="Supprimer">✕</button>
+                  </div>
+                }
+              </div>
+            }
+            @if (byTier()[t].length === 0) {
+              <span class="empty muted">—</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

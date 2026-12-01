@@ -1,0 +1,285 @@
+:host { display: block; }
+
+.duel {
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); }
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  h1 { margin: 0; }
+  .code {
+    font-family: var(--font-mono);
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    font-size: 0.95rem;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  padding: 1.1rem;
+
+  h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.7rem;
+    margin: 0.4rem 0;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    color: var(--text);
+  }
+  button {
+    background: var(--accent-soft);
+    color: var(--text);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    &:hover { border-color: var(--accent); }
+  }
+}
+
+.notice { text-align: center; }
+.notice a { color: var(--accent); }
+
+.invite {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  input { flex: 1; }
+}
+
+.lobby {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.phase-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  strong { color: var(--text); }
+  kbd {
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+}
+
+.duration {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+
+  select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+.col-label {
+  font-weight: 700;
+  padding: 0.25rem 0.8rem;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: var(--r-pill);
+  &.mine { color: var(--gold-bright); border-color: var(--gold-line); }
+  &.enemy { color: var(--danger); border-color: rgba(224, 107, 116, 0.35); }
+
+  .badge { color: var(--ok); font-size: 0.8rem; }
+}
+
+/* Preparation: pool | my board | opponent board */
+.prep {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+
+  .mine-col, .opp-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    container-type: inline-size; /* board hexes size fluidly to this column */
+  }
+
+  .ready {
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: var(--tier-ink);
+    border: none;
+    border-radius: var(--r-sm);
+    padding: 0.5rem 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s;
+    &:hover:not(:disabled) { filter: brightness(1.06); }
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+}
+
+/* Scouting: timer + single board */
+.scouting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+
+  .timer {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-shadow: 0 0 18px rgba(232, 178, 76, 0.35);
+    &.urgent { color: var(--danger); text-shadow: 0 0 18px rgba(224, 107, 116, 0.4); }
+  }
+
+  .toggle {
+    display: flex;
+    gap: 0.4rem;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 9px;
+
+    button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 6px;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      &.active { background: var(--accent-soft); color: var(--text); }
+    }
+  }
+
+  /* width so the board's fluid hexes (cqi) have real room; centered by the flex column above.
+     Without a width the container collapses to the min hex size (tiny board). */
+  .scout-board {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 820px;
+  }
+}
+
+/* Reveal + debate */
+.reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  .debate {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .vote {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    color: var(--muted);
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      padding: 0.35rem 0.8rem;
+      cursor: pointer;
+      &:hover { border-color: var(--accent); }
+    }
+  }
+  .votes { list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 0.85rem; }
+
+  .chat {
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--panel);
+    padding: 0.75rem;
+
+    .messages {
+      list-style: none;
+      margin: 0 0 0.5rem;
+      padding: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.9rem;
+      strong { color: var(--accent); }
+    }
+    .chat-input {
+      display: flex;
+      gap: 0.5rem;
+      input {
+        flex: 1;
+        padding: 0.5rem 0.7rem;
+        background: var(--bg);
+        border: 1px solid var(--line-2);
+        border-radius: 8px;
+        color: var(--text);
+      }
+      button {
+        background: var(--accent-soft);
+        color: var(--text);
+        border: 1px solid var(--line-2);
+        border-radius: 8px;
+        padding: 0.5rem 0.9rem;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .replay {
+    align-self: center;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: var(--tier-ink);
+    border: none;
+    border-radius: var(--r-sm);
+    padding: 0.6rem 1.6rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s;
+    &:hover:not(:disabled) { filter: brightness(1.06); }
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+}
+
+@media (max-width: 950px) {
+  .prep { grid-template-columns: minmax(0, 1fr); }
+}

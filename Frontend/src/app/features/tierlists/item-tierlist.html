@@ -1,0 +1,21 @@
+<section class="tierlist-page">
+  <app-tierlists-nav />
+
+  <div class="item-tabs" role="tablist">
+    @for (t of tabs; track t.key) {
+      <button type="button" class="item-tab" role="tab" [class.on]="category() === t.key"
+              [attr.aria-selected]="category() === t.key" (click)="selectTab(t.key)">
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else {
+    <app-tiertray kind="item" layout="split" [labels]="tierLabels"
+                  [editable]="canEdit()" [visible]="visible()"
+                  [value]="assign()" (valueChange)="onChange($event)" />
+  }
+</section>

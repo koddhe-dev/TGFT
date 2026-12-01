@@ -1,0 +1,84 @@
+<section class="guide">
+  <a class="back" routerLink="/comps">← Tierlist</a>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (comp(); as c) {
+    <header class="head">
+      <span class="tier" [attr.data-tier]="c.tier">{{ c.tier }}</span>
+      <h1>{{ c.name }}</h1>
+      @if (canEdit()) { <button type="button" class="edit" (click)="editComp()">Éditer</button> }
+    </header>
+
+    @if (c.tags.length) {
+      <div class="tags">
+        @for (t of c.tags; track t) { <span class="tag">{{ t }}</span> }
+      </div>
+    }
+
+    <div class="body">
+      <div class="board-col">
+        <app-board [store]="board" mode="view" (hover)="hover.set($event)" />
+      </div>
+
+      <div class="detail-col">
+        @if (carries().length) {
+          <h2>Objets par unité</h2>
+          <ul class="carries">
+            @for (u of carries(); track u.id) {
+              <li>
+                <img class="uimg" [src]="img(u.imagePath)" [alt]="u.name" />
+                <span class="uname">{{ u.name }} @if (u.isCarry) { <span class="carry">carry</span> }</span>
+                <span class="uitems">
+                  @for (it of u.items; track it.itemId) {
+                    <img [src]="img(it.imagePath)" [alt]="it.name" [title]="it.name" />
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (c.rationale) { <h2>Aperçu / raisonnement</h2> <div class="md">{{ c.rationale }}</div> }
+        @if (c.notes) { <h2>Comment jouer</h2> <div class="md">{{ c.notes }}</div> }
+        @if (c.tips) { <h2>Astuces / pièges</h2> <div class="md">{{ c.tips }}</div> }
+      </div>
+    </div>
+
+    <!-- In-guide item tierlist -->
+    @if (itemTiers().length) {
+      <h2>Tierlist d'items</h2>
+      <div class="mini-tierlist">
+        @for (g of itemTiers(); track g.tier) {
+          <div class="mt-row" [attr.data-tier]="g.tier">
+            <div class="mt-label">{{ g.tier }}</div>
+            <div class="mt-entries">
+              @for (i of g.entries; track i.itemId) {
+                <img [src]="img(i.imagePath)" [alt]="i.name" [title]="i.name" />
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- In-guide augment tierlist -->
+    @if (augmentTiers().length) {
+      <h2>Tierlist d'augments</h2>
+      <div class="mini-tierlist">
+        @for (g of augmentTiers(); track g.tier) {
+          <div class="mt-row" [attr.data-tier]="g.tier">
+            <div class="mt-label">{{ g.tier }}</div>
+            <div class="mt-entries">
+              @for (a of g.entries; track a.augmentId) {
+                <img [src]="img(a.imagePath)" [alt]="a.name" [title]="a.name" />
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <app-hover-tip [hover]="hover()" />
+  }
+</section>

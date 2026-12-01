@@ -1,0 +1,127 @@
+/* Design tokens are defined globally in styles.scss (:root). */
+:host { display: block; width: fit-content; max-width: 100%; }
+
+.board {
+  /* Size is fluid: hexes scale down uniformly to fit the container width (set
+     `container-type: inline-size` on the wrapper), so the 7-wide honeycomb never
+     overflows its frame nor squashes offset rows. A context can still pin --hex-size
+     (e.g. compact preview cards). Formula: board width ≈ 7.5·h + 100px for 7 columns. */
+  --hex-w: var(--hex-size, clamp(34px, calc((100cqi - 108px) / 7.5), 124px));
+  /* Regular pointy-top hexagon: height must be width × 2/√3 (≈1.1547), else it looks squashed. */
+  --hex-h: calc(var(--hex-w) * 1.15470053838);
+  --hex-gap: 8px;
+  --hex-clip: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--hex-gap);
+  padding: var(--board-pad, 1.5rem);
+  background:
+    radial-gradient(90% 70% at 50% -5%, rgba(232, 178, 76, 0.06), transparent 60%),
+    radial-gradient(120% 120% at 50% 0%, #16242b 0%, #0a1216 72%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgba(232, 178, 76, 0.05), 0 10px 34px rgba(0, 0, 0, 0.4);
+  width: fit-content;
+  max-width: 100%;
+
+  .row {
+    display: flex;
+    gap: var(--hex-gap);
+
+    /* offset odd rows by half a hex to interlock (honeycomb) */
+    &.offset { margin-left: calc((var(--hex-w) + var(--hex-gap)) / 2); }
+  }
+
+  .hex-wrap {
+    width: var(--hex-w);
+    height: var(--hex-h);
+    flex: 0 0 auto; /* never shrink — otherwise the wider offset rows squash to fit */
+    position: relative;
+    cursor: pointer;
+
+    &[draggable='true'] { cursor: grab; }
+    &.dragging { opacity: 0.4; }
+
+    .hex {
+      position: absolute;
+      inset: 0;
+      clip-path: var(--hex-clip);
+      background: #17242b;
+      box-shadow: inset 0 0 0 1.5px var(--line-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: box-shadow 0.12s, background 0.12s;
+
+      img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .abbr { font-size: 0.6rem; text-align: center; padding: 2px; color: var(--muted); }
+    }
+
+    &:hover .hex { box-shadow: inset 0 0 0 2px var(--accent); }
+    &.filled .hex { background: #22343b; }
+    &.selected .hex { box-shadow: inset 0 0 0 2.5px var(--accent), 0 0 14px rgba(232, 178, 76, 0.5); }
+
+    /* Star tier — a legible gold/silver/bronze pill above the portrait. */
+    .star {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      padding: 1px 7px 2px;
+      border-radius: 9px;
+      background: rgba(9, 12, 20, 0.9);
+      box-shadow: 0 1px 4px #000, inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      font-size: 0.92rem;
+      line-height: 1;
+      letter-spacing: 1px;
+      color: var(--gold);
+      text-shadow: 0 0 5px rgba(240, 192, 64, 0.55);
+      white-space: nowrap;
+      cursor: pointer;
+      z-index: 3;
+
+      &[data-star='1'] { color: #d68a3e; text-shadow: 0 0 5px rgba(214, 138, 62, 0.55); }
+      &[data-star='2'] { color: #cfd6e0; text-shadow: 0 0 5px rgba(207, 214, 224, 0.5); }
+      &[data-star='3'] { color: var(--gold); }
+    }
+
+    /* items given to the unit — small icons in a strip along the bottom */
+    .hex-items {
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 1px;
+      padding: 1px 2px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 2;
+
+      img {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+      }
+    }
+  }
+
+  /* Read-only (reveal / face-to-face): no hover affordances, no grab cursor. */
+  &.readonly .hex-wrap {
+    cursor: default;
+    &:hover .hex { box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  }
+
+  /* Bare: no panel chrome so stacked boards read as one continuous field (combat view). */
+  &.bare {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

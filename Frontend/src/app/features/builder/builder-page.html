@@ -1,0 +1,104 @@
+<section class="builder">
+  @if (store.loading()) {
+    <p class="muted">Chargement des données de jeu…</p>
+  } @else if (store.error()) {
+    <p class="error">{{ store.error() }}</p>
+  } @else if (store.data(); as d) {
+    <header class="toolbar">
+      <span class="muted">{{ d.setLabel }} · {{ d.version }}</span>
+      <button type="button" (click)="store.clear()">Vider</button>
+    </header>
+
+    <div class="layout">
+      <!-- Live traits panel -->
+      <aside class="traits">
+        <h2>Synergies</h2>
+        @if (store.traitCounts().length === 0) {
+          <p class="muted">Aucune unité placée.</p>
+        }
+        <ul>
+          @for (t of store.traitCounts(); track t.name) {
+            <li [attr.data-style]="t.style"
+                (mouseenter)="showTraitTip($event, t)" (mousemove)="moveTip($event)" (mouseleave)="hideTip()">
+              <span class="ico">
+                @if (t.imagePath) { <img [src]="img(t.imagePath)" [alt]="t.name" /> }
+              </span>
+              <span class="name">
+                {{ t.name }}
+                @if (t.next) { <small class="next">{{ t.count }}/{{ t.next }}</small> }
+              </span>
+              <span class="count">{{ t.count }}</span>
+            </li>
+          }
+        </ul>
+      </aside>
+
+      <!-- Board + detail -->
+      <div class="center">
+        <div class="augment-bar" title="Augments">
+          @for (aug of store.board().augments; track aug; let i = $index) {
+            @let a = store.augment(aug);
+            <span class="aug-slot filled" (click)="store.removeAugment(i)" [title]="a?.name">
+              @if (a?.imagePath) { <img [src]="img(a!.imagePath)" [alt]="a!.name" /> }
+              <span class="x">×</span>
+            </span>
+          }
+          @for (empty of [].constructor(3 - store.board().augments.length); track $index) {
+            <span class="aug-slot empty">+</span>
+          }
+        </div>
+
+        <app-board [store]="store" mode="full" (hover)="onHover($event)" />
+
+        <!-- Selected unit detail -->
+        @if (store.selectedPlacement(); as p) {
+          @let u = store.unit(p.ddragonId);
+          <div class="detail">
+            <div class="detail-head">
+              <strong>{{ u?.name }}</strong>
+              <span class="pos">{{ p.pos }}</span>
+              <button type="button" class="link" (click)="store.removeAt(p.pos)">retirer</button>
+            </div>
+
+            <div class="stars">
+              @for (n of starLevels; track n) {
+                <button type="button" [class.active]="p.star === n" (click)="store.setStar(p.pos, n)">
+                  {{ '★'.repeat(n) }}
+                </button>
+              }
+            </div>
+
+            <div class="items">
+              @for (slot of itemSlots; track slot) {
+                @let it = p.items[slot];
+                @if (it) {
+                  @let itm = store.item(it);
+                  <span class="item-slot filled" (click)="store.removeItem(p.pos, slot)" [title]="itm?.name">
+                    @if (itm?.imagePath) { <img [src]="img(itm!.imagePath)" [alt]="itm!.name" /> }
+                    <span class="x">×</span>
+                  </span>
+                } @else {
+                  <span class="item-slot empty">+</span>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Unit / item / augment pool -->
+      <aside class="pool-col">
+        <app-pool [store]="store" (hover)="onHover($event)" />
+      </aside>
+    </div>
+
+    <!-- Hover tooltip: champion spell / trait effect -->
+    @if (tip(); as tp) {
+      <div class="tip" [style.left.px]="tp.x" [style.top.px]="tp.y">
+        <div class="tip-title">{{ tp.title }}</div>
+        @if (tp.subtitle) { <div class="tip-sub">{{ tp.subtitle }}</div> }
+        @if (tp.body) { <div class="tip-body">{{ tp.body }}</div> }
+      </div>
+    }
+  }
+</section>

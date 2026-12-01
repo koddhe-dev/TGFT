@@ -1,0 +1,45 @@
+<div class="tiertray" [class.split]="layout() === 'split'" [class.named]="showNames()">
+  @if (heading()) { <h3>{{ heading() }}</h3> }
+
+  <div class="rows">
+    @for (t of tiers; track t) {
+      <div class="row" [attr.data-tier]="t"
+           (dragover)="editable() && $event.preventDefault()" (drop)="editable() && onRowDrop(t)">
+        <div class="label">{{ tierLabel(t) }}</div>
+        <div class="chips">
+          @for (r of rows()[t]; track r.assign.ddragonId) {
+            <div class="chip" [attr.draggable]="editable() ? true : null"
+                 (dragstart)="onDragStart(r.assign.ddragonId)" (dragend)="onDragEnd()"
+                 [title]="r.entity?.name">
+              @if (r.entity?.imagePath) { <img [src]="img(r.entity!.imagePath)" [alt]="r.entity!.name" draggable="false" /> }
+              @if (showNames()) { <span class="cname">{{ r.entity?.name }}</span> }
+              @if (editable()) { <button type="button" class="x" (click)="remove(r.assign.ddragonId)">✕</button> }
+            </div>
+          }
+          @if (rows()[t].length === 0) { <span class="empty">—</span> }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (editable()) {
+  <div class="palette">
+    <input type="search" placeholder="Rechercher…" [value]="filter()" (input)="onFilter($event)" />
+    <div class="palette-list">
+      @for (g of paletteGroups(); track g.label) {
+        <div class="group-head"><span>{{ g.label }}</span><span class="n">{{ g.entries.length }}</span></div>
+        <div class="grid">
+          @for (e of g.entries; track e.ddragonId) {
+            <div class="tile" draggable="true" [title]="e.name"
+                 (dragstart)="onDragStart(e.ddragonId)" (dragend)="onDragEnd()">
+              @if (e.imagePath) { <img [src]="img(e.imagePath)" [alt]="e.name" loading="lazy" draggable="false" /> }
+              @if (showNames()) { <span class="cname">{{ e.name }}</span> }
+            </div>
+          }
+        </div>
+      }
+      @if (paletteGroups().length === 0) { <p class="empty">Tout est classé.</p> }
+    </div>
+  </div>
+  }
+</div>

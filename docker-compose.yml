@@ -1,0 +1,109 @@
+# TGFT stack: mysql + api + web + bot + caddy. One instance = one group (mono-tenant).
+# Secrets come from a local .env file (see .env.example) — never commit real values.
+# Public entry is Caddy (80/443, TLS + reverse proxy to web). `docker compose up -d --build`
+# starts everything, including the Discord bot.
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-tgft}
+      MYSQL_USER: ${MYSQL_USER:-tgft}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: Backend/API/Dockerfile
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__MySql: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:-tgft};User ID=${MYSQL_USER:-tgft};Password=${MYSQL_PASSWORD};"
+      CommunityDragon__ImagesPath: /data/images
+      # THE single PBE/live switch (ADR 0012). At launch: PATCHLINE=latest, STATUS=live. Nothing else.
+      GameDataSource__Patchline: ${GAMEDATA_PATCHLINE:-pbe}
+      GameDataSource__SetKey: ${GAMEDATA_SET_KEY:-TFTSet18}
+      GameDataSource__SetPrefix: ${GAMEDATA_SET_PREFIX:-TFT18_}
+      GameDataSource__Status: ${GAMEDATA_STATUS:-pbe_preview}
+      Sync__TimeZone: ${SYNC_TIMEZONE:-Europe/Brussels}
+      Sync__Hour: ${SYNC_HOUR:-10}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      # Discord auth (Prompt n°1). Secrets come from .env — never commit real values.
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-http://localhost:4200/api/auth/callback}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set AUTH_JWT_SECRET in .env}
+      # Site -> Discord export forwards to the bot (internal network).
+      BOT_INTERNAL_URL: http://bot:8080
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:-}
+    volumes:
+      - images:/data/images
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Bound to localhost only: the public site reaches the API through the web (nginx) container on
+    # the compose network. Nothing on the API needs to be exposed on the public IP.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    # No published host port: Caddy fronts the site (reverse_proxy web:80) over the compose network,
+    # and Caddy owns host 80/443 — publishing web on 80 too would clash. For local dev without Caddy,
+    # use `npm start` (hot reload) or a git-ignored docker-compose.override.yml that maps a port.
+
+  bot:
+    build:
+      context: .
+      dockerfile: DiscordBot/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://api:8080
+      CommunityDragon__ImagesPath: /data/images
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_CHANNEL_ID: ${DISCORD_CHANNEL_ID:-}
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:-}
+      # Categories/channels the bot manages + orphan pruning (ADR 0010).
+      DISCORD_CATEGORY_TIERLISTS: ${DISCORD_CATEGORY_TIERLISTS:-Tier Lists}
+      DISCORD_CATEGORY_COMPS: ${DISCORD_CATEGORY_COMPS:-Compos}
+      DISCORD_PRUNE_ORPHAN_COMPS: ${DISCORD_PRUNE_ORPHAN_COMPS:-false}
+    volumes:
+      # Read-only access to the icons downloaded by the API's Data Dragon sync.
+      - images:/data/images:ro
+    depends_on:
+      - api
+    # No published ports: only the API reaches the bot's /internal endpoint on the compose network.
+    # An empty DISCORD_BOT_TOKEN just keeps the bot offline; the rest of the stack is unaffected.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  mysql-data:
+  images:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,93 @@
+<section class="early">
+  <app-comps-nav>
+    @if (canEdit()) {
+      <button type="button" class="primary" (click)="createBoard()">Créer un board early</button>
+    }
+  </app-comps-nav>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else {
+    <!-- Boards grouped by tier (= early comps tierlist) -->
+    <h2>Boards d'ouverture</h2>
+    @for (t of tiers; track t) {
+      @if (boardsByTier()[t].length) {
+        <div class="tier-block">
+          <span class="tier-badge" [attr.data-tier]="t">{{ t }}</span>
+          <div class="boards">
+            @for (b of boardsByTier()[t]; track b.data.id) {
+              <div class="board-card">
+                <div class="bc-head">
+                  <strong>{{ b.data.name }}</strong>
+                  @if (canEdit()) {
+                    <button type="button" class="edit" (click)="editBoard(b.data.id, $event)" title="Éditer">✎</button>
+                    <button type="button" class="del" (click)="deleteBoard(b.data.id, $event)" title="Supprimer">✕</button>
+                  }
+                </div>
+                <app-board [store]="b.store" mode="view" (hover)="hover.set($event)" />
+                @if (b.data.note) { <p class="note">{{ b.data.note }}</p> }
+                @if (b.data.comps.length) {
+                  <div class="targets">
+                    <span class="lbl">Vers :</span>
+                    @for (c of b.data.comps; track c.compId) {
+                      <button type="button" class="target" (click)="openComp(c.compId)">
+                        @if (c.compIconImagePath) { <img [src]="img(c.compIconImagePath)" [alt]="c.compName" /> }
+                        {{ c.compName }}
+                        <span class="tier mini" [attr.data-tier]="c.compTier">{{ c.compTier }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+    @if (boards().length === 0) { <p class="muted">Aucun board early.</p> }
+
+    <!-- Holdings tierlist -->
+    <h2>Holdings de champions</h2>
+    @if (canEdit()) {
+      <div class="hold-picker">
+        <p class="hp-hint">Glisse un champion (≤ 3 coûts) dans une ligne de tier ci-dessous.</p>
+        <input class="hp-search" type="text" [value]="hSearch()" (input)="setHSearch($event)"
+               placeholder="Rechercher un champion…" />
+        <div class="hp-grid">
+          @for (u of pickUnits(); track u.id) {
+            <div class="hp-unit" [class.held]="heldIds().has(u.id ?? -1)"
+                 [attr.data-cost]="u.cost" [title]="u.name" draggable="true"
+                 (dragstart)="onUnitDragStart(u.id)" (dragend)="onUnitDragEnd()">
+              @if (u.imagePath) { <img [src]="img(u.imagePath)" [alt]="u.name" draggable="false" /> }
+              <span class="hp-name">{{ u.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    <div class="holdings">
+      @for (t of tiers; track t) {
+        <div class="h-row" [attr.data-tier]="t"
+             (dragover)="canEdit() && $event.preventDefault()" (drop)="dropOnTier(t)">
+          <div class="h-label">{{ t }}</div>
+          <div class="h-units">
+            @for (h of holdingsByTier()[t]; track h.unitId) {
+              <div class="h-unit" [title]="h.name"
+                   [attr.draggable]="canEdit() ? true : null"
+                   (dragstart)="onUnitDragStart(h.unitId)" (dragend)="onUnitDragEnd()">
+                @if (h.imagePath) { <img [src]="img(h.imagePath)" [alt]="h.name" draggable="false" /> }
+                @if (canEdit()) { <button type="button" class="del" (click)="removeHolding(h.unitId)">✕</button> }
+              </div>
+            }
+            @if (canEdit() && holdingsByTier()[t].length === 0) {
+              <span class="h-empty">déposer ici</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <app-hover-tip [hover]="hover()" />
+  }
+</section>

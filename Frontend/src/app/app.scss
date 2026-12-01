@@ -1,0 +1,166 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 0.6rem 1.5rem;
+  background-color: #0f1a1f;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16z' fill='none' stroke='%23e8b24c' stroke-opacity='0.05' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, #16242b 0%, #0f1a1f 100%);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--gold-line), 0 6px 20px rgba(0, 0, 0, 0.45);
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+
+    .brand-hex {
+      width: 22px;
+      height: 26px;
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 1.6;
+      filter: drop-shadow(0 0 6px rgba(232, 178, 76, 0.35));
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold-deep));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  .app-nav {
+    display: flex;
+    gap: 0.15rem;
+
+    a {
+      position: relative;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--r-sm);
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: color 0.15s, background 0.15s;
+
+      /* gold underline that grows on active/hover — the identity mark */
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0.9rem;
+        right: 0.9rem;
+        bottom: 0.15rem;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.18s ease;
+      }
+
+      &:hover { color: var(--text); }
+      &.active {
+        color: var(--gold-bright);
+        &::after { transform: scaleX(1); }
+      }
+    }
+  }
+
+  .app-user {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.85rem;
+
+    .avatar {
+      width: 34px;
+      height: auto;
+      aspect-ratio: var(--hex-ar);
+      object-fit: cover;
+      clip-path: var(--hex);
+      background: var(--panel-2);
+      border: 0;
+    }
+    .uname { color: var(--text); font-weight: 600; }
+    .urole {
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.12rem 0.45rem;
+      border: 1px solid var(--gold-line);
+      border-radius: var(--r-pill);
+    }
+    a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    a:hover { color: var(--gold-bright); }
+    button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line-2);
+      border-radius: var(--r-sm);
+      padding: 0.38rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      &:hover { color: var(--text); border-color: var(--gold-line); }
+    }
+  }
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  /* No global width cap: hub views (tierlist, builder, boards) use the full width.
+     Pages that read better narrow (login, admin, training-home) cap themselves. */
+  max-width: 2100px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
+}
+
+.app-footer {
+  padding: 1rem 1.5rem;
+  background: var(--bg-2);
+  border-top: 1px solid var(--line);
+  text-align: center;
+
+  p {
+    margin: 0 auto;
+    max-width: 90ch;
+    color: var(--muted);
+    font-size: 0.66rem;
+    line-height: 1.5;
+    opacity: 0.65;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 0.6rem 1rem;
+  }
+  .app-nav { order: 3; width: 100%; }
+  .app-user { font-size: 0.8rem; }
+}

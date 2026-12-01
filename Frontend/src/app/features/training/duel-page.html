@@ -1,0 +1,156 @@
+<section class="duel">
+  <header class="head">
+    <h1>Entraînement — 1v1</h1>
+    @if (duel.snapshot(); as s) {
+      <span class="code">Partie <strong>{{ s.code }}</strong></span>
+    }
+  </header>
+
+  @if (duel.error(); as e) { <p class="error">{{ e }}</p> }
+
+  @if (duel.cancelled(); as reason) {
+    <div class="panel notice">
+      <p>{{ reason }}</p>
+      <a routerLink="/training">Retour à l'accueil</a>
+    </div>
+  } @else if (gameData.loading()) {
+    <p class="muted">Chargement des données de jeu…</p>
+  } @else if (!duel.snapshot()) {
+    <!-- LOBBY -->
+    <div class="lobby">
+      @if (canCreate()) {
+        <div class="panel">
+          <h2>Créer une partie</h2>
+          <p class="muted">Réservé aux Contributeurs et Admins.</p>
+          <button type="button" (click)="create()">Créer</button>
+        </div>
+      }
+      <div class="panel">
+        <h2>Rejoindre</h2>
+        <input type="text" placeholder="Code de partie" [value]="joinCode()" (input)="onJoinInput($event)" />
+        <button type="button" (click)="join()">Rejoindre</button>
+      </div>
+    </div>
+  } @else if (duel.snapshot(); as s) {
+    @switch (s.phase) {
+      @case ('Waiting') {
+        <div class="panel notice">
+          <h2>En attente d'un second joueur…</h2>
+          <p>Partage le code <strong>{{ s.code }}</strong> ou le lien d'invitation :</p>
+          <div class="invite">
+            <input type="text" readonly [value]="inviteLink()" />
+            <button type="button" (click)="copyInvite()">Copier</button>
+          </div>
+        </div>
+      }
+
+      @case ('Preparation') {
+        <p class="phase-hint">
+          Préparation — construis ton board. Les deux boards sont visibles. Clique <strong>Prêt</strong>
+          quand tu as fini ; le scouting démarre dès que les deux joueurs sont prêts.
+        </p>
+        <div class="duration">
+          <span>Durée du scouting :</span>
+          @if (s.isCreator) {
+            <select [value]="s.scoutingSeconds" (change)="onDuration($event)">
+              <option [value]="10">10 s</option>
+              <option [value]="15">15 s</option>
+              <option [value]="20">20 s</option>
+              <option [value]="30">30 s</option>
+              <option [value]="45">45 s</option>
+              <option [value]="60">60 s</option>
+            </select>
+          } @else {
+            <strong>{{ s.scoutingSeconds }} s</strong>
+          }
+        </div>
+        <div class="prep">
+          <aside class="pool-col"><app-pool [store]="mine" (hover)="hover.set($event)" /></aside>
+
+          <div class="mine-col">
+            <div class="col-label mine">{{ s.you.username }} (toi)</div>
+            <app-board [store]="mine" mode="full" (hover)="hover.set($event)" />
+            <button type="button" class="ready" [disabled]="s.you.ready" (click)="ready()">
+              {{ s.you.ready ? 'Prêt ✓' : 'Prêt' }}
+            </button>
+          </div>
+
+          <div class="opp-col">
+            <div class="col-label enemy">
+              {{ s.opponent?.username ?? 'Adversaire' }}
+              @if (s.opponent?.ready) { <span class="badge">Prêt ✓</span> }
+            </div>
+            <app-board [store]="opponent" mode="view" (hover)="hover.set($event)" />
+          </div>
+        </div>
+      }
+
+      @case ('Scouting') {
+        <div class="scouting">
+          <div class="timer" [class.urgent]="(duel.timer() ?? s.remainingSeconds) <= 5">
+            {{ duel.timer() ?? s.remainingSeconds }}s
+          </div>
+          <p class="phase-hint">
+            Scouting — déplace tes unités uniquement. Maintiens <kbd>Espace</kbd> pour voir l'adversaire.
+          </p>
+          <div class="toggle">
+            <button type="button" [class.active]="scoutView() === 'mine'" (click)="scoutView.set('mine')">Voir mon board</button>
+            <button type="button" [class.active]="scoutView() === 'opponent'" (click)="scoutView.set('opponent')">Voir l'adversaire</button>
+          </div>
+          <div class="scout-board">
+            @if (scoutView() === 'mine') {
+              <div class="col-label mine">Ton board (déplacements)</div>
+              <app-board [store]="mine" mode="move-only" (hover)="hover.set($event)" />
+            } @else {
+              <div class="col-label enemy">{{ s.opponent?.username ?? 'Adversaire' }} (temps réel)</div>
+              <app-board [store]="opponent" mode="view" [flip]="true" (hover)="hover.set($event)" />
+            }
+          </div>
+        </div>
+      }
+
+      @case ('Reveal') {
+        <div class="reveal">
+          <app-face-off
+            [mine]="mine" [opponent]="opponent"
+            orientation="combat"
+            [mineLabel]="s.you.username + ' (toi)'"
+            [opponentLabel]="s.opponent?.username ?? 'Adversaire'"
+            (hover)="hover.set($event)" />
+
+          <div class="debate">
+            <div class="vote">
+              <span>Qui a gagné le fight ? (indicatif)</span>
+              <button type="button" (click)="vote('me')">Moi</button>
+              <button type="button" (click)="vote('draw')">Nul</button>
+              <button type="button" (click)="vote('opponent')">Adversaire</button>
+            </div>
+            @if (duel.votes().length) {
+              <ul class="votes">
+                @for (v of duel.votes(); track $index) { <li>{{ v.sender }} : {{ v.winner }}</li> }
+              </ul>
+            }
+
+            <div class="chat">
+              <ul class="messages">
+                @for (m of duel.chat(); track $index) {
+                  <li><strong>{{ m.sender }} :</strong> {{ m.text }}</li>
+                }
+              </ul>
+              <form class="chat-input" (submit)="$event.preventDefault(); sendChat()">
+                <input type="text" placeholder="Écris un message…" [value]="chatInput()" (input)="onChatInput($event)" />
+                <button type="submit">Envoyer</button>
+              </form>
+            </div>
+
+            <button type="button" class="replay" [disabled]="replayRequested()" (click)="requestReplay()">
+              {{ replayRequested() ? 'En attente de l\'adversaire…' : 'Rejouer (restaure les builds)' }}
+            </button>
+          </div>
+        </div>
+      }
+    }
+  }
+
+  <app-hover-tip [hover]="hover()" />
+</section>

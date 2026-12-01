@@ -1,0 +1,84 @@
+:host { display: block; width: 100%; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+
+.comps { width: 100%; }
+
+.tierlist { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+
+.tier-row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+
+  .tier-label {
+    width: 84px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.2rem;
+    color: var(--tier-ink);
+  }
+  &[data-tier='S'] .tier-label { background: var(--tier-s); }
+  &[data-tier='A'] .tier-label { background: var(--tier-a); }
+  &[data-tier='B'] .tier-label { background: var(--tier-b); }
+  &[data-tier='C'] .tier-label { background: var(--tier-c); }
+  &[data-tier='X'] .tier-label { background: var(--tier-x); }
+
+  .tier-comps {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+    min-height: 112px;
+    align-items: center;
+    align-content: flex-start;
+  }
+  .empty { padding: 0 0.5rem; }
+}
+
+.comp-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 7px 14px 7px 7px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: border-color 0.14s, transform 0.1s, box-shadow 0.14s;
+
+  &:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  }
+  &.editing { cursor: grab; }
+
+  .icon {
+    width: 74px; height: 74px; border-radius: 12px; overflow: hidden;
+    background: var(--bg); flex: 0 0 auto;
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  .name { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; }
+  .count {
+    font-size: 0.75rem; color: var(--muted);
+    background: var(--bg); border-radius: 6px; padding: 1px 7px;
+  }
+  .card-actions {
+    display: flex; gap: 3px; margin-left: 0.4rem;
+    button {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--line-2);
+      border-radius: 6px; padding: 2px 7px; cursor: pointer;
+      &:hover { color: var(--text); }
+    }
+  }
+}

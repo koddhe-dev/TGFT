@@ -1,0 +1,93 @@
+:host { display: block; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+
+.form {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; margin-bottom: 1rem;
+  select, > input { background: var(--bg); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0.5rem 0.6rem; }
+  button { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: var(--tier-ink); border: none; border-radius: var(--r-sm); padding: 0.5rem 1rem; font-weight: 700; cursor: pointer; }
+}
+
+/* Typeahead search field + suggestion dropdown (replaces the old selects). */
+.search {
+  position: relative;
+  min-width: 240px;
+
+  input { width: 100%; }
+  &.picked input { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+
+  .matches {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    max-height: 280px;
+    overflow-y: auto;
+    background: var(--panel-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.45rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+
+      img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+      .tier {
+        margin-left: auto;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.75rem;
+        color: var(--gold);
+      }
+      &:hover { background: var(--accent-soft); }
+    }
+  }
+}
+
+.flow { display: flex; flex-direction: column; gap: 10px; }
+
+.branch {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 0.6rem 0.8rem;
+
+  .trigger {
+    display: flex; align-items: center; gap: 0.5rem; min-width: 160px; font-weight: 600;
+    img { width: 40px; height: 40px; border-radius: 8px; }
+  }
+  .arrow { color: var(--muted); font-size: 1.2rem; }
+  .targets { display: flex; flex-wrap: wrap; gap: 6px; }
+}
+
+.target {
+  position: relative;
+  display: flex; align-items: center; gap: 0.4rem;
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 9px; padding: 4px 8px 4px 4px;
+  cursor: pointer;
+  &:hover { border-color: var(--accent); }
+  img { width: 32px; height: 32px; border-radius: 7px; }
+  .cname { font-size: 0.88rem; font-weight: 600; }
+  .note { font-size: 0.75rem; color: var(--muted); }
+  .del { background: var(--bg); color: var(--muted); border: 1px solid var(--line-2); border-radius: 6px; padding: 0 6px; cursor: pointer; }
+
+  .tier {
+    width: 27px; height: auto; aspect-ratio: var(--hex-ar);
+    display: flex; align-items: center; justify-content: center;
+    clip-path: var(--hex); font-family: var(--font-display); font-weight: 700;
+    font-size: 0.72rem; color: var(--tier-ink);
+  }
+  .tier[data-tier='S'] { background: var(--tier-s); }
+  .tier[data-tier='A'] { background: var(--tier-a); }
+  .tier[data-tier='B'] { background: var(--tier-b); }
+  .tier[data-tier='C'] { background: var(--tier-c); }
+  .tier[data-tier='X'] { background: var(--tier-x); }
+}

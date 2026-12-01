@@ -1,0 +1,7 @@
+@if (tip(); as tp) {
+  <div class="tip" [style.left.px]="tp.x" [style.top.px]="tp.y">
+    <div class="tip-title">{{ tp.title }}</div>
+    @if (tp.subtitle) { <div class="tip-sub">{{ tp.subtitle }}</div> }
+    @if (tp.body) { <div class="tip-body">{{ tp.body }}</div> }
+  </div>
+}

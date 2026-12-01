@@ -1,0 +1,163 @@
+/* Design tokens are defined globally in styles.scss (:root). */
+:host { display: block; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.5rem;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 9px;
+
+  button {
+    flex: 1;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 6px;
+    padding: 0.4rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover { color: var(--text); }
+    &.active { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+  }
+}
+
+.hint { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.5rem; }
+
+.cost-filter {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.5rem;
+
+  button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 0.3rem 0;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 7px;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+
+    &:hover { color: var(--text); }
+    &.on { color: var(--tier-ink); background: var(--accent); border-color: var(--accent); }
+    &.on[data-cost='1'] { background: var(--cost-1); }
+    &.on[data-cost='2'] { background: var(--cost-2); }
+    &.on[data-cost='3'] { background: var(--cost-3); color: #fff; }
+    &.on[data-cost='4'] { background: var(--cost-4); color: #fff; }
+    &.on[data-cost='5'] { background: var(--cost-5); }
+  }
+}
+
+.pool {
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.45rem 0.7rem;
+    margin-bottom: 0.5rem;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    color: var(--text);
+
+    &:focus { outline: none; border-color: var(--accent); }
+  }
+
+  .pool-list {
+    max-height: 74vh;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+
+    &::-webkit-scrollbar { width: 8px; }
+    &::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+  }
+
+  .group-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    background: var(--panel);
+    padding: 0.4rem 0.3rem 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+
+    .n {
+      margin-left: auto;
+      color: var(--muted);
+      background: var(--panel-2);
+      border-radius: 5px;
+      padding: 0 0.4rem;
+    }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 6px;
+    margin-bottom: 0.5rem;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 3px 4px;
+    background: var(--panel-2);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, transform 0.08s;
+
+    &:hover { background: var(--accent-soft); transform: translateY(-1px); }
+    &.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+
+    .tname {
+      font-size: 0.6rem;
+      line-height: 1.05;
+      text-align: center;
+      color: var(--muted);
+      max-height: 2.1em;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .tcost {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 5px;
+      color: var(--tier-ink);
+      background: var(--cost-1);
+      &[data-cost='2'] { background: var(--cost-2); }
+      &[data-cost='3'] { background: var(--cost-3); color: #fff; }
+      &[data-cost='4'] { background: var(--cost-4); color: #fff; }
+      &[data-cost='5'] { background: var(--cost-5); }
+    }
+
+    &[data-tier='1'] img { box-shadow: 0 0 0 2px #b7c0cc; }
+    &[data-tier='2'] img { box-shadow: 0 0 0 2px var(--gold); }
+    &[data-tier='3'] img { box-shadow: 0 0 0 2px #59e0d6; }
+  }
+}

@@ -1,0 +1,21 @@
+<section class="tierlist-page">
+  <app-tierlists-nav />
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else {
+    <div class="rarity-chips" role="group" aria-label="Filtre de rareté">
+      @for (r of rarities; track r.value) {
+        <button type="button" class="chip" [class.on]="selected().has(r.value)"
+                [attr.data-rarity]="r.value" (click)="toggleRarity(r.value)">
+          {{ r.label }}
+        </button>
+      }
+    </div>
+
+    <app-tiertray kind="augment" layout="split" [labels]="tierLabels" [showNames]="true"
+                  [editable]="canEdit()" [visible]="visible()"
+                  [value]="assign()" (valueChange)="onChange($event)" />
+  }
+</section>

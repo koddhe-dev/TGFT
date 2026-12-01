@@ -1,0 +1,47 @@
+<div class="app-shell">
+  <header class="app-header">
+    <a class="brand" routerLink="/builder">
+      <svg class="brand-hex" viewBox="0 0 24 28" aria-hidden="true">
+        <path d="M12 1 22.4 7v14L12 27 1.6 21V7z" />
+      </svg>
+      <span class="brand-name">{{ groupName() }}</span>
+    </a>
+    <nav class="app-nav">
+      <a routerLink="/builder" routerLinkActive="active">Team Builder</a>
+      <a routerLink="/comps" routerLinkActive="active">Compos</a>
+      <a routerLink="/tierlist" routerLinkActive="active">Tier List</a>
+      <a routerLink="/spotcheck" routerLinkActive="active">Spotcheck</a>
+      <a routerLink="/training" routerLinkActive="active">Entraînement</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/users" routerLinkActive="active">Utilisateurs</a>
+      }
+    </nav>
+
+    @if (auth.loaded()) {
+      <div class="app-user">
+        @if (auth.user(); as u) {
+          @if (u.avatarUrl) { <img class="avatar" [src]="u.avatarUrl" [alt]="u.username" /> }
+          <span class="uname">{{ u.username }}</span>
+          <span class="urole">{{ u.role }}</span>
+          <button type="button" (click)="logout()">Déconnexion</button>
+        } @else {
+          <a routerLink="/login">Se connecter</a>
+        }
+      </div>
+    }
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    <!-- Riot compliance: keep this disclaimer (charte §11). -->
+    <p>
+      {{ groupName() }} n'est ni approuvé par Riot Games ni ne reflète les opinions ou
+      points de vue de Riot Games ou de toute personne officiellement impliquée dans la
+      production ou la gestion des propriétés de Riot Games. Riot Games et toutes les
+      propriétés associées sont des marques ou des marques déposées de Riot Games, Inc.
+    </p>
+  </footer>
+</div>

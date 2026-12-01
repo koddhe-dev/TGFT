@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="Backend/API/Api.csproj" />
+    <Project Path="Backend/Core/Application/Application.csproj" />
+    <Project Path="Backend/Core/Domain/Domain.csproj" />
+    <Project Path="Backend/Infrastructure/Infrastructure.csproj" />
+    <Project Path="Backend/Tests/Tests.csproj" />
+  </Folder>
+  <Folder Name="/DiscordBot/">
+    <Project Path="DiscordBot/Bot.csproj" />
+  </Folder>
+</Solution>

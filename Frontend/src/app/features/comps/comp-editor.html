@@ -1,0 +1,89 @@
+<section class="editor">
+  <a class="back" routerLink="/comps">← Tierlist</a>
+  <h1>{{ editId() ? 'Éditer le guide' : 'Créer un guide' }}</h1>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <div class="form-top">
+    <label>Nom <input type="text" [value]="name()" (input)="onName($event)" placeholder="Nom de la compo" /></label>
+    <label>Tier
+      <select [value]="tier()" (change)="onTier($event)">
+        @for (t of tiers; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </label>
+    <label>Icône
+      <select [value]="iconDdragonId()" (change)="onIcon($event)">
+        <option value="">— choisir une unité —</option>
+        @for (p of placedUnits(); track p.ddragonId) {
+          <option [value]="p.ddragonId">{{ p.unit?.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <!-- Playstyle tags -->
+  <div class="tags-edit">
+    <span class="lbl">Tags de style de jeu</span>
+    <div class="chosen">
+      @for (t of tags(); track t) {
+        <span class="tag on">{{ t }} <button type="button" (click)="removeTag(t)">✕</button></span>
+      }
+      <input type="text" class="tag-input" [value]="tagInput()" (input)="onTagInput($event)"
+             (keydown)="onTagKey($event)" placeholder="Ajouter un tag + Entrée" />
+    </div>
+    <div class="suggest">
+      @for (t of suggestedTags; track t) {
+        <button type="button" class="tag" [class.on]="hasTag(t)" (click)="toggleTag(t)">{{ t }}</button>
+      }
+    </div>
+  </div>
+
+  <!-- Board builder: wide palette + hex board -->
+  <div class="editing">
+    <aside class="pool-col"><app-pool [store]="board" [augments]="false" (hover)="hover.set($event)" /></aside>
+    <div class="board-col">
+      <app-board [store]="board" mode="full" (hover)="hover.set($event)" />
+
+      @if (placedUnits().length) {
+        <div class="carries">
+          <span class="lbl">Carries :</span>
+          @for (p of placedUnits(); track p.ddragonId) {
+            <label class="carry-chip" [class.on]="carrySet().has(p.ddragonId)">
+              <input type="checkbox" [checked]="carrySet().has(p.ddragonId)" (change)="toggleCarry(p.ddragonId)" />
+              @if (p.unit?.imagePath) { <img [src]="img(p.unit!.imagePath)" [alt]="p.unit!.name" /> }
+              {{ p.unit?.name }}
+            </label>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Free-text zones -->
+  <div class="texts">
+    <label>Aperçu / raisonnement (markdown)
+      <textarea rows="4" [value]="rationale()" (input)="onRationale($event)"></textarea>
+    </label>
+    <label>Comment jouer (markdown)
+      <textarea rows="4" [value]="notes()" (input)="onNotes($event)"></textarea>
+    </label>
+    <label>Astuces / pièges (markdown)
+      <textarea rows="4" [value]="tips()" (input)="onTips($event)"></textarea>
+    </label>
+  </div>
+
+  <!-- In-guide tierlists -->
+  <div class="tier-section">
+    <app-tiertray kind="item" heading="Tierlist d'items de la compo" [(value)]="itemTiers" />
+  </div>
+  <div class="tier-section">
+    <app-tiertray kind="augment" heading="Tierlist d'augments de la compo" [(value)]="augmentTiers" />
+  </div>
+
+  <div class="save-bar">
+    <button type="button" class="save" [disabled]="saving()" (click)="save()">
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </div>
+
+  <app-hover-tip [hover]="hover()" />
+</section>

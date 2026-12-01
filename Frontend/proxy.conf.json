@@ -1,0 +1,18 @@
+{
+  "/api": {
+    "target": "http://localhost:5215",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/images": {
+    "target": "http://localhost:5215",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/hub": {
+    "target": "http://localhost:5215",
+    "secure": false,
+    "changeOrigin": true,
+    "ws": true
+  }
+}

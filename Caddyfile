@@ -1,0 +1,7 @@
+www.training-group-for-tactics.eu {
+	redir https://training-group-for-tactics.eu{uri} permanent
+}
+
+training-group-for-tactics.eu {
+	reverse_proxy web:80
+}

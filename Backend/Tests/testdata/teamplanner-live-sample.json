@@ -1,0 +1,34 @@
+{
+  "TFTSet17": [
+    {
+      "character_id": "TFT17_DecoyShouldBeIgnored",
+      "tier": 1,
+      "display_name": "Decoy",
+      "traits": [{ "name": "Decoy", "id": "TFT17_Decoy", "amount": 1 }],
+      "squareIconPath": "/lol-game-data/assets/ASSETS/Characters/TFT17_Decoy/TFT17_Decoy_Square.TFT_Set17.jpg"
+    }
+  ],
+  "TFTSet18": [
+    {
+      "character_id": "TFT18_Xayah",
+      "tier": 4,
+      "display_name": "Xayah",
+      "traits": [
+        { "name": "Lunar", "id": "TFT18_Lunar", "amount": 1 },
+        { "name": "Rapidfire", "id": "TFT18_Rapidfire", "amount": 1 }
+      ],
+      "squareIconPath": "/lol-game-data/assets/ASSETS/Characters/TFT18_Xayah/TFT18_Xayah_Square.TFT_Set18.jpg",
+      "squareSplashIconPath": "/lol-game-data/assets/ASSETS/Characters/TFT18_Xayah/Skins/Base/Images/T_18_Xayah_TeamPlannerSplash.png"
+    },
+    {
+      "character_id": "TFT18_Gromp",
+      "tier": 2,
+      "display_name": "Gromp",
+      "traits": [
+        { "name": "Lunar", "id": "TFT18_Lunar", "amount": 1 },
+        { "name": "Riftbeast", "id": "TFT18_Riftbeast", "amount": 1 }
+      ],
+      "squareIconPath": "/lol-game-data/assets/ASSETS/Characters/TFT18_Gromp/TFT18_Gromp_Square.TFT_Set18.jpg"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+:host { display: block; }
+.error { color: var(--danger); }
+.back { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+.back:hover { color: var(--text); }
+h1 { font-size: 1.3rem; margin: 0.5rem 0 1rem; }
+
+label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); }
+input, select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--line-2);
+  border-radius: 8px; padding: 0.45rem 0.6rem; font: inherit;
+  &:focus { outline: none; border-color: var(--accent); }
+}
+
+.form-top {
+  display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;
+  .grow { flex: 1; min-width: 200px; }
+}
+
+.editing {
+  display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-bottom: 1rem;
+}
+@media (max-width: 900px) { .editing { grid-template-columns: minmax(0, 1fr); } }
+.board-col { display: flex; justify-content: center; container-type: inline-size; min-width: 0; }
+
+.targets-edit { margin-bottom: 1rem; max-width: 460px; }
+.chosen {
+  margin: 0.5rem 0 0; padding-left: 1.2rem;
+  li { margin: 2px 0; button { background: none; border: none; color: var(--danger); cursor: pointer; } }
+}
+
+.save {
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: var(--tier-ink); border: none; border-radius: var(--r-sm);
+  padding: 0.55rem 1.6rem; font-weight: 700; cursor: pointer;
+  transition: filter 0.15s;
+  &:hover:not(:disabled) { filter: brightness(1.06); }
+  &:disabled { opacity: 0.5; }
+}
